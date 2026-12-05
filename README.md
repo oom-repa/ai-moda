@@ -1,1 +1,46 @@
-# ai-moda
+# Zkušebna – AI pro módu
+
+Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vygeneruje fotku „já v tom“. Výsledek se ukáže vedle originálu (posuvník před/po), ukládá se do galerie, dva výsledky jde porovnat vedle sebe. Zadání: https://trello.com/c/W6sfHIdX
+
+**Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), Dockerfile jako záložní cesta.
+
+## Jak to funguje
+
+- **Moje postava** (`/postava`) – 1–3 fotky postavy, jedna aktivní; checklist kvality fotky.
+- **Šatník** (`/satnik`) – kusy oblečení s kategorií (top, šaty, kalhoty/sukně, bunda), poznámkou a odkazem do e-shopu.
+- **Zkušebna** (`/`) – výběr fotky + kusu → job ve frontě (`queued → processing → done/failed`), stránka `/zkousky/[id]` se každé 2 s ptá na stav (průběh, odhad času, „Zkusit znovu“).
+- **Galerie** (`/galerie`) – hotové výsledky, oblíbené, stažení, porovnání dvou vedle sebe.
+- **Limit** – `MONTHLY_LIMIT` generování za kalendářní měsíc (nepovedená se nepočítají).
+- **Soukromí** – každý dotaz filtruje podle přihlášeného uživatele (náhrada RLS), soubory jen přes krátkodobé presigned URL, smazání účtu (`/ucet`) smaže všechny fotky a data.
+
+## Struktura
+
+- `lib/tryon/` – adaptér `TryOnProvider` (`provider.ts`), `replicate.ts` (Replicate API) a `mock.ts` (složí fotku a oblečení do SVG s nápisem UKÁZKA)
+- `lib/jobs.ts` – fronta bez běžícího procesu: založení jobu, limit, zpracování stavu (webhook i dotaz klienta), uložení výsledku do bucketu
+- `app/api/webhooks/replicate` – dokončení z Replicate (ověřené podpisem jobu v URL); `app/api/jobs/[id]` – stav pro klienta
+- `app/actions.ts` – server actions (nahrání, šatník, zkoušení, oblíbené, smazání účtu)
+- `lib/storage.ts` – Neon Object Storage; klíče `<userId>/{person,garments,results}/…`
+- `migrations/` + `scripts/migrate.mjs` – migrace; `scripts/seed.mjs` + `seed/` – 3 ukázkové kusy (vlastní ilustrace)
+
+## Spuštění
+
+```bash
+cp .env.example .env.local   # hodnoty z Neon konzole; bez REPLICATE_API_TOKEN běží mock
+npm install
+npm run db:migrate
+npm run dev                  # zaregistrujte se, pak:
+SEED_EMAIL=vas@email.cz npm run db:seed
+npm test && npm run lint && npm run build
+```
+
+Docker: `docker build -t ai-moda . && docker run -p 3000:3000 --env-file .env.local ai-moda` (při startu proběhnou migrace).
+
+## Výměna provideru / modelu
+
+- **Model:** `TRYON_MODEL_ID` (`owner/name:version` nebo `owner/name`). Vstupy v `lib/tryon/replicate.ts` odpovídají IDM-VTON (`human_img`, `garm_img`, `garment_des`, `category`); jiný model = upravit objekt `input`.
+- **Jiná služba:** nový soubor v `lib/tryon/` implementující `TryOnProvider` (`start` založí job a vrátí id, `check` vrátí stav) a zaregistrovat ho v `lib/tryon/index.ts`. Provider dostává `type` – připraveno na fázi 2 (účesy, make-up).
+- Webhook Replicate míří na `https://<adresa>/api/webhooks/replicate`; když nedorazí, stav se dotáhne při dotazu klienta.
+
+## Nasazení (Vercel)
+
+Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build` (migrace + build), proměnné z `.env.example` jako *sensitive*. V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup: `PLAYBOOK.md` v `oom-repa/factory`.

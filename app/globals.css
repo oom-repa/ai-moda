@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif;
+  --color-ink: #1c1917;
+  --color-blush: #f4ebe6;
+  --color-accent: #9f3a2e;
+}
+
+h1,
+h2 {
+  @apply font-serif tracking-tight;
+}
+
+.btn {
+  @apply inline-block rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:border-ink disabled:opacity-50;
+}
+.btn-primary {
+  @apply inline-block rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white hover:bg-accent disabled:opacity-50;
+}
+.input {
+  @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2;
+}
+.label {
+  @apply mb-1 block text-xs font-semibold uppercase tracking-widest text-stone-500;
+}
+.card {
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200;
+}
+.photo {
+  @apply aspect-[3/4] w-full rounded-2xl bg-blush object-cover;
+}
