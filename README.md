@@ -20,6 +20,7 @@ Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vyg
 - `app/api/webhooks/replicate` – dokončení z Replicate (ověřené podpisem jobu v URL); `app/api/jobs/[id]` – stav pro klienta
 - `app/actions.ts` – server actions (nahrání, šatník, zkoušení, oblíbené, smazání účtu)
 - `lib/storage.ts` – Neon Object Storage; klíče `<userId>/{person,garments,results}/…`
+- `e2e/e2e.mjs` – průchod celým tokem v Playwrightu (registrace → postava → šatník → try-on → galerie)
 - `migrations/` + `scripts/migrate.mjs` – migrace; `scripts/seed.mjs` + `seed/` – 3 ukázkové kusy (vlastní ilustrace)
 
 ## Spuštění
