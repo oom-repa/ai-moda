@@ -12,7 +12,7 @@ export function DeleteAccountButton() {
     setPending(true);
     await deleteAccount();
     await authClient.signOut().catch(() => {});
-    window.location.href = "/";
+    window.location.replace("/");
   }
 
   return (
