@@ -10,7 +10,7 @@ Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vyg
 - **Šatník** (`/satnik`) – kusy oblečení s kategorií (top, šaty, kalhoty/sukně, bunda), poznámkou a odkazem do e-shopu.
 - **Zkušebna** (`/`) – výběr fotky + kusu → job ve frontě (`queued → processing → done/failed`), stránka `/zkousky/[id]` se každé 2 s ptá na stav (průběh, odhad času, „Zkusit znovu“).
 - **Galerie** (`/galerie`) – hotové výsledky, oblíbené, stažení, porovnání dvou vedle sebe.
-- **Limit** – `MONTHLY_LIMIT` generování za kalendářní měsíc (nepovedená se nepočítají).
+- **Limit** – `MONTHLY_LIMIT` generování za kalendářní měsíc (čítač v tabulce `monthly_usage`, smazání zkoušky ho nesníží; nepovedená se nepočítají).
 - **Soukromí** – každý dotaz filtruje podle přihlášeného uživatele (náhrada RLS), soubory jen přes krátkodobé presigned URL, smazání účtu (`/ucet`) smaže všechny fotky a data.
 
 ## Struktura

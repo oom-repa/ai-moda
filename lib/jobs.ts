@@ -1,8 +1,8 @@
 import { createHmac } from "node:crypto";
-import { and, count, eq, gte, ne, notInArray } from "drizzle-orm";
+import { and, eq, notInArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { monthlyLimit, monthStart, type JobStatus } from "@/lib/fashion";
-import { garments, personPhotos, tryonJobs, type TryonJob } from "@/lib/schema";
+import { garments, monthlyUsage, personPhotos, tryonJobs, type TryonJob } from "@/lib/schema";
 import { downloadUrl, newKey, putObject } from "@/lib/storage";
 import { activeProvider, providerFor } from "@/lib/tryon";
 import type { TryOnRequest, TryOnState } from "@/lib/tryon/provider";
@@ -10,13 +10,23 @@ import type { TryOnRequest, TryOnState } from "@/lib/tryon/provider";
 // Fronta try-onů bez běžícího procesu: job se založí u providera a stav se uloží do tabulky.
 // Dokončení přijde webhookem (Replicate) nebo se zjistí při dotazu klienta (mock, záloha).
 
-/** Kolik generování uživatel tento měsíc spotřeboval (nepovedené se nepočítají). */
+const monthKey = (at = new Date()) => monthStart(at).toISOString().slice(0, 10);
+
+/** Kolik generování uživatel tento měsíc spotřeboval (čítač; smazání zkoušky ho nesníží). */
 export async function usedThisMonth(userId: string) {
   const [row] = await db()
-    .select({ n: count() })
-    .from(tryonJobs)
-    .where(and(eq(tryonJobs.userId, userId), gte(tryonJobs.startedAt, monthStart()), ne(tryonJobs.status, "failed")));
-  return row.n;
+    .select({ used: monthlyUsage.used })
+    .from(monthlyUsage)
+    .where(and(eq(monthlyUsage.userId, userId), eq(monthlyUsage.month, monthKey())));
+  return row?.used ?? 0;
+}
+
+/** Připočte (+1 při spuštění) nebo vrátí (−1, když generování selže) jedno generování v měsíci spuštění. */
+async function countUsage(userId: string, startedAt: Date, delta: 1 | -1) {
+  await db()
+    .insert(monthlyUsage)
+    .values({ userId, month: monthKey(startedAt), used: delta })
+    .onConflictDoUpdate({ target: [monthlyUsage.userId, monthlyUsage.month], set: { used: sql`${monthlyUsage.used} + ${delta}` } });
 }
 
 export async function usage(userId: string) {
@@ -58,6 +68,7 @@ export async function startJob(userId: string, personPhotoId: string, garmentId:
 
   const provider = activeProvider();
   const [job] = await db().insert(tryonJobs).values({ userId, personPhotoId, garmentId, provider: provider.name }).returning();
+  await countUsage(userId, job.startedAt, 1);
   await submit(job, baseUrl);
   return job.id;
 }
@@ -72,6 +83,7 @@ export async function retryJob(job: TryonJob, baseUrl: string) {
     .set({ status: "queued", error: null, provider: provider.name, externalId: null, startedAt: new Date(), finishedAt: null })
     .where(eq(tryonJobs.id, job.id))
     .returning();
+  await countUsage(fresh.userId, fresh.startedAt, 1);
   await submit(fresh, baseUrl);
 }
 
@@ -122,6 +134,7 @@ export async function applyState(job: TryonJob, state: TryOnState) {
   }
 
   const [updated] = await db().update(tryonJobs).set(values).where(open).returning();
+  if (updated?.status === "failed") await countUsage(updated.userId, updated.startedAt, -1); // nepovedené se nepočítají
   return updated ?? job;
 }
 

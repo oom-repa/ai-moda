@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isCategory, MAX_PERSON_PHOTOS } from "@/lib/fashion";
 import { getOwnedJob, retryJob, startJob } from "@/lib/jobs";
-import { favorites, garments, personPhotos, tryonJobs } from "@/lib/schema";
+import { favorites, garments, monthlyUsage, personPhotos, tryonJobs } from "@/lib/schema";
 import { deleteObject, deletePrefix, newKey, uploadUrl } from "@/lib/storage";
 
 // Server actions. Každá ověří přihlášení a vlastnictví (náhrada RLS); cizí záznam = „nenalezeno“.
@@ -147,6 +147,7 @@ export async function deleteAccount() {
   await db().delete(favorites).where(eq(favorites.userId, user.id));
   await db().delete(garments).where(eq(garments.userId, user.id));
   await db().delete(personPhotos).where(eq(personPhotos.userId, user.id));
+  await db().delete(monthlyUsage).where(eq(monthlyUsage.userId, user.id));
   await db().transaction(async (tx) => {
     for (const table of ["session", "account", "member"]) {
       await tx.execute(sql`delete from ${sql.identifier("neon_auth")}.${sql.identifier(table)} where "userId"::text = ${user.id}`);

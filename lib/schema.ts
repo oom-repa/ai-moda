@@ -1,4 +1,4 @@
-import { boolean, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
 
@@ -50,3 +50,14 @@ export const favorites = pgTable(
 );
 
 export type TryonJob = typeof tryonJobs.$inferSelect;
+
+/** Spotřebovaná generování za měsíc (month = 1. den měsíce, UTC); nezávisí na mazání zkoušek. */
+export const monthlyUsage = pgTable(
+  "monthly_usage",
+  {
+    userId: text("user_id").notNull(),
+    month: date("month").notNull(),
+    used: integer("used").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.month] })],
+);
