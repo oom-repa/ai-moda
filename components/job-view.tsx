@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { retryTryOn } from "@/app/actions";
 import { BeforeAfter } from "@/components/before-after";
@@ -9,6 +10,7 @@ type JobState = { status: JobStatus; error: string | null; elapsedMs: number; ex
 
 /** Průběh try-onu: ptá se serveru na stav každé 2 s, dokud job neskončí. */
 export function JobView({ jobId, personUrl, initial }: { jobId: string; personUrl: string; initial: JobState }) {
+  const router = useRouter();
   const [job, setJob] = useState(initial);
   const [retrying, setRetrying] = useState(false);
   const finished = job.status === "done" || job.status === "failed";
@@ -17,10 +19,13 @@ export function JobView({ jobId, personUrl, initial }: { jobId: string; personUr
     if (finished) return;
     const timer = setInterval(async () => {
       const response = await fetch(`/api/jobs/${jobId}`);
-      if (response.ok) setJob(await response.json());
+      if (!response.ok) return;
+      const next: JobState = await response.json();
+      setJob(next);
+      if (next.status === "done") router.refresh(); // zobrazí akce k výsledku (oblíbené, stažení…)
     }, 2000);
     return () => clearInterval(timer);
-  }, [jobId, finished]);
+  }, [jobId, finished, router]);
 
   async function retry() {
     setRetrying(true);
