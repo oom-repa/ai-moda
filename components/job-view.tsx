@@ -30,8 +30,9 @@ export function JobView({ jobId, personUrl, initial }: { jobId: string; personUr
   async function retry() {
     setRetrying(true);
     try {
-      await retryTryOn(jobId);
-      setJob({ ...job, status: "queued", error: null, elapsedMs: 0 });
+      const result = await retryTryOn(jobId);
+      if (result?.error) setJob({ ...job, error: result.error });
+      else setJob({ ...job, status: "queued", error: null, elapsedMs: 0 });
     } catch (e) {
       setJob({ ...job, error: e instanceof Error ? e.message : String(e) });
     }

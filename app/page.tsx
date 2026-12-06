@@ -2,6 +2,7 @@ import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { startTryOn } from "@/app/actions";
 import { PrivacyNote } from "@/components/privacy-note";
+import { AI_LIMIT_MESSAGE, aiLimitReached } from "@/lib/ai-limit";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CATEGORIES, type Category } from "@/lib/fashion";
@@ -14,10 +15,11 @@ export default async function FittingRoom() {
   const user = await currentUser();
   if (!user) return <Welcome />;
 
-  const [photos, items, { used, limit }] = await Promise.all([
+  const [photos, items, { used, limit }, dailyExhausted] = await Promise.all([
     db().select().from(personPhotos).where(eq(personPhotos.userId, user.id)).orderBy(asc(personPhotos.createdAt)),
     db().select().from(garments).where(eq(garments.userId, user.id)).orderBy(desc(garments.createdAt)),
     usage(user.id),
+    aiLimitReached(),
   ]);
   const [photoUrls, garmentUrls] = await Promise.all([
     Promise.all(photos.map((p) => downloadUrl(p.storagePath))),
@@ -74,10 +76,11 @@ export default async function FittingRoom() {
       </section>
 
       <PrivacyNote />
-      <button disabled={exhausted || photos.length === 0 || items.length === 0} className="btn-primary px-10 py-3 text-base">
+      <button disabled={exhausted || dailyExhausted || photos.length === 0 || items.length === 0} className="btn-primary px-10 py-3 text-base">
         Vyzkoušet
       </button>
       {exhausted && <p className="text-red-700">Měsíční limit {limit} generování je vyčerpán.</p>}
+      {!exhausted && dailyExhausted && <p className="text-red-700">{AI_LIMIT_MESSAGE}</p>}
     </form>
   );
 }

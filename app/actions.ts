@@ -4,11 +4,12 @@ import { and, count, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { AI_LIMIT_MESSAGE } from "@/lib/ai-limit";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isCategory, MAX_PERSON_PHOTOS } from "@/lib/fashion";
 import { getOwnedJob, retryJob, startJob } from "@/lib/jobs";
-import { favorites, garments, monthlyUsage, personPhotos, tryonJobs } from "@/lib/schema";
+import { aiUsage, favorites, garments, monthlyUsage, personPhotos, tryonJobs } from "@/lib/schema";
 import { deleteObject, deletePrefix, newKey, uploadUrl } from "@/lib/storage";
 
 // Server actions. Každá ověří přihlášení a vlastnictví (náhrada RLS); cizí záznam = „nenalezeno“.
@@ -106,11 +107,17 @@ export async function startTryOn(form: FormData) {
   redirect(`/zkousky/${jobId}`);
 }
 
+/** Vrací `{ error }` při vyčerpaném denním stropu (text vyhozené chyby se v produkci ke klientovi nedostane). */
 export async function retryTryOn(jobId: string) {
   const user = await requireUser();
   const job = await getOwnedJob(user.id, jobId);
   if (!job) throw new Error("Nenalezeno");
-  await retryJob(job, await baseUrl());
+  try {
+    await retryJob(job, await baseUrl());
+  } catch (error) {
+    if ((error as Error).message === AI_LIMIT_MESSAGE) return { error: AI_LIMIT_MESSAGE };
+    throw error;
+  }
 }
 
 // --- Galerie ---
@@ -148,6 +155,7 @@ export async function deleteAccount() {
   await db().delete(garments).where(eq(garments.userId, user.id));
   await db().delete(personPhotos).where(eq(personPhotos.userId, user.id));
   await db().delete(monthlyUsage).where(eq(monthlyUsage.userId, user.id));
+  await db().delete(aiUsage).where(eq(aiUsage.userId, user.id));
   await db().transaction(async (tx) => {
     for (const table of ["session", "account", "member"]) {
       await tx.execute(sql`delete from ${sql.identifier("neon_auth")}.${sql.identifier(table)} where "userId"::text = ${user.id}`);

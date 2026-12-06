@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { and, eq, notInArray, sql } from "drizzle-orm";
+import { releaseAiCall, reserveAiCall } from "@/lib/ai-limit";
 import { db } from "@/lib/db";
 import { monthlyLimit, monthStart, type JobStatus } from "@/lib/fashion";
 import { garments, monthlyUsage, personPhotos, tryonJobs, type TryonJob } from "@/lib/schema";
@@ -65,6 +66,7 @@ export async function startJob(userId: string, personPhotoId: string, garmentId:
   const [photo] = await db().select().from(personPhotos).where(and(eq(personPhotos.id, personPhotoId), eq(personPhotos.userId, userId)));
   const [garment] = await db().select().from(garments).where(and(eq(garments.id, garmentId), eq(garments.userId, userId)));
   if (!photo || !garment) throw new Error("Fotka nebo kus oblečení nenalezen");
+  await reserveAiCall(userId);
 
   const provider = activeProvider();
   const [job] = await db().insert(tryonJobs).values({ userId, personPhotoId, garmentId, provider: provider.name }).returning();
@@ -77,6 +79,7 @@ export async function startJob(userId: string, personPhotoId: string, garmentId:
 export async function retryJob(job: TryonJob, baseUrl: string) {
   const { used, limit } = await usage(job.userId);
   if (used >= limit) throw new Error(`Měsíční limit ${limit} generování je vyčerpán.`);
+  await reserveAiCall(job.userId);
   const provider = activeProvider();
   const [fresh] = await db()
     .update(tryonJobs)
@@ -134,7 +137,11 @@ export async function applyState(job: TryonJob, state: TryOnState) {
   }
 
   const [updated] = await db().update(tryonJobs).set(values).where(open).returning();
-  if (updated?.status === "failed") await countUsage(updated.userId, updated.startedAt, -1); // nepovedené se nepočítají
+  if (updated?.status === "failed") {
+    // nepovedené se nepočítají do měsíčního limitu ani do denního stropu
+    await countUsage(updated.userId, updated.startedAt, -1);
+    await releaseAiCall(updated.userId);
+  }
   return updated ?? job;
 }
 

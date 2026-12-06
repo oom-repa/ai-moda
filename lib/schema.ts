@@ -61,3 +61,14 @@ export const monthlyUsage = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.month] })],
 );
+
+/** Spuštěná generování za den (Europe/Prague) pro celkový denní strop AI (lib/ai-limit.ts). */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    userId: text("user_id").notNull(),
+    day: date("day").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
