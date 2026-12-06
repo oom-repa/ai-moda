@@ -47,3 +47,10 @@ Docker: `docker build -t ai-moda . && docker run -p 3000:3000 --env-file .env.lo
 ## Nasazení (Vercel)
 
 Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build` (migrace + build), proměnné z `.env.example` jako *sensitive* (`ALLOWED_EMAILS` a `AI_DAILY_LIMIT_TOTAL` stačí jako *plain*). V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup: `PLAYBOOK.md` v `oom-repa/factory`.
+
+## TODO: skutečné generování (zatím běží ukázkový generátor)
+Rozhodnuto 6. 12. 2026: zatím bez placené služby. Až přijde čas, vybrat poskytovatele a doplnit adaptér v `lib/tryon/`:
+- **Replicate** (adaptér hotový): účet + karta + limit útraty, `REPLICATE_API_TOKEN` (Sensitive) a `TRYON_MODEL_ID` ve Vercelu. Pozor: IDM-VTON má licenci CC BY-NC-SA (jen nekomerčně).
+- **Google Vertex AI Virtual Try-On** (`virtual-try-on-001`, cca 0,06 USD/obrázek): běží v GCP projektu, který už máme; nový adaptér.
+- **FASHN API** (cca 0,075 USD/obrázek, bez free kreditů pro API, start od 7,50 USD) nebo **fal.ai** (FASHN, Kling Kolors aj.; promo kredity pro nové účty).
+- **Hugging Face Space IDM-VTON** (zdarma v rámci ZeroGPU kvóty, jen pro testy – nespolehlivé, nekomerční licence).
