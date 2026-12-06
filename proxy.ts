@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 
-// Bez přihlášení: úvodní stránka, health a webhook z Replicate (ten se ověřuje podpisem).
+// Bez přihlášení: úvodní stránka, health, webhook Neon Auth a webhook z Replicate (oba se ověřují podpisem).
 export default function proxy(request: NextRequest) {
   return auth().middleware({
     loginUrl: "/auth/sign-in",
-    publicRoutes: ["/", "/api/health", "/api/webhooks"],
+    publicRoutes: ["/", "/api/health", "/api/neon-auth-webhook", "/api/webhooks"],
   })(request);
 }
 

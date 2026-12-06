@@ -12,7 +12,7 @@ Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vyg
 - **Galerie** (`/galerie`) – hotové výsledky, oblíbené, stažení, porovnání dvou vedle sebe.
 - **Limit** – `MONTHLY_LIMIT` generování za kalendářní měsíc (čítač v tabulce `monthly_usage`, smazání zkoušky ho nesníží; nepovedená se nepočítají).
 - **Denní strop** – `AI_DAILY_LIMIT_TOTAL` generování za den za všechny uživatele dohromady (výchozí 300, den podle Europe/Prague, tabulka `ai_usage`, `lib/ai-limit.ts`); po vyčerpání „Dnešní limit AI je vyčerpaný, zkus to zítra“.
-- **Registrace** jen pro pozvané – env `ALLOWED_EMAILS`: čárkami oddělené e-maily nebo domény s `@` (`jan@firma.cz,@mildblue.cz`); prázdné = nikdo se nezaregistruje, přihlášení existujících účtů funguje dál.
+- **Registrace** jen pro pozvané – env `ALLOWED_EMAILS`: čárkami oddělené e-maily nebo domény s `@` (`jan@firma.cz,@mildblue.cz`); prázdné = nikdo se nezaregistruje, přihlášení existujících účtů funguje dál. Skutečnou kontrolu dělá blokující webhook Neon Auth `user.before_create` v `app/api/neon-auth-webhook/route.ts` (kontrola v `app/api/auth` jde obejít přímým voláním Neon Auth, dává jen hezčí hlášku); URL webhooku `https://<adresa appky>/api/neon-auth-webhook` se nastavuje v Neon Auth (*Settings → Better Auth → Webhooks*, událost `user.before_create`).
 - **Soukromí** – každý dotaz filtruje podle přihlášeného uživatele (náhrada RLS), soubory jen přes krátkodobé presigned URL, smazání účtu (`/ucet`) smaže všechny fotky a data.
 
 ## Struktura
