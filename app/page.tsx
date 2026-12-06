@@ -4,6 +4,7 @@ import { startTryOn } from "@/app/actions";
 import { PrivacyNote } from "@/components/privacy-note";
 import { AI_LIMIT_MESSAGE, aiLimitReached } from "@/lib/ai-limit";
 import { currentUser } from "@/lib/auth";
+import { ensureDemoData } from "@/lib/demo-data";
 import { db } from "@/lib/db";
 import { CATEGORIES, type Category } from "@/lib/fashion";
 import { usage } from "@/lib/jobs";
@@ -15,6 +16,7 @@ export default async function FittingRoom() {
   const user = await currentUser();
   if (!user) return <Welcome />;
 
+  await ensureDemoData(user.id);
   const [photos, items, { used, limit }, dailyExhausted] = await Promise.all([
     db().select().from(personPhotos).where(eq(personPhotos.userId, user.id)).orderBy(asc(personPhotos.createdAt)),
     db().select().from(garments).where(eq(garments.userId, user.id)).orderBy(desc(garments.createdAt)),

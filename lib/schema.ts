@@ -72,3 +72,9 @@ export const aiUsage = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
 );
+
+/** Uživatel už dostal ukázkový šatník (lib/demo-data.ts). */
+export const demoSeeded = pgTable("demo_seeded", {
+  userId: text("user_id").primaryKey(),
+  seededAt: timestamp("seeded_at", { withTimezone: true }).notNull().defaultNow(),
+});
