@@ -4,6 +4,8 @@ Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vyg
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), Dockerfile jako záložní cesta.
 
+Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@ai-moda-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
+
 ## Jak to funguje
 
 - **Moje postava** (`/postava`) – 1–3 fotky postavy, jedna aktivní; checklist kvality fotky.
