@@ -1,12 +1,58 @@
 # Zkušebna – AI pro módu
 
-Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vygeneruje fotku „já v tom“. Výsledek se ukáže vedle originálu (posuvník před/po), ukládá se do galerie, dva výsledky jde porovnat vedle sebe. Zadání: https://trello.com/c/W6sfHIdX
+Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vygeneruje fotku „já v tom“. Výsledek se ukáže vedle originálu (posuvník před/po), ukládá se do galerie, dva výsledky jde porovnat vedle sebe.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), Dockerfile jako záložní cesta.
 
 Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@ai-moda-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
 
 Každý uživatel, který ještě nemá vlastní oblečení, dostane po přihlášení jednou 3 ukázkové kusy do šatníku ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`); fotku postavy si nahraje sám.
+
+## Kontext
+
+Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
+
+### Problém
+Při nákupu oblečení na internetu člověk neví, jak v něm bude vypadat. Výsledkem je nejistota a vysoký podíl vratek.
+
+### Pro koho
+Zákazníkem mají být internetové obchody s módou, hlavně střední; uživatelem je jejich zákazník. Tento prototyp je appka pro koncového uživatele.
+
+### Co má appka dělat
+- Moje postava: 1–3 fotky celé postavy s návodem a kontrolním seznamem kvality, výběr aktivní fotky.
+- Šatník: fotky oblečení (z obchodu nebo vlastní), kategorie, název, volitelně odkaz do obchodu.
+- Zkušebna je jádro: vyberu fotku a kus oblečení, úloha jde do fronty (čeká, generuje se, hotovo nebo chyba s důvodem), výsledek se ukáže vedle originálu s posuvníkem před a po. Průběh, odhad času, opakování po chybě.
+- Měsíční limit generování na uživatele s počítadlem.
+- Galerie: uložené výsledky, oblíbené, stažení, porovnání dvou vedle sebe („které šaty“).
+- Generování přes vyměnitelný adaptér: externí model virtuálního zkoušení a ukázkový režim bez klíče, který jen složí obrázky a označí je jako ukázku.
+- Soukromí: fotky jsou soukromé, jasná informace, že se posílají generovací službě, smazání účtu smaže všechny fotky.
+
+### Co záměrně není v rozsahu
+- Vlastní modely, účesy a líčení (další fáze, adaptér je na to připravený), napojení na obchody, platby, sdílení, mobilní appka.
+
+### Hotovo, když
+1. Nahraju svou fotku podle návodu a dva kusy oblečení.
+2. Spustím zkoušení, vidím průběh a pak výsledek s posuvníkem.
+3. Výsledky mám v galerii, dva porovnám vedle sebe a stáhnu.
+4. Limit se hlídá a v ukázkovém režimu běží celý průchod i bez klíče.
+
+### Kde je potenciál a co má prototyp ověřit
+- Přínos kategorie je doložený (vyšší konverze, méně vratek), ale je přeplněná a z velké části zdarma: velké obchody a vyhledávače mají vlastní řešení, hotové doplňky pro obchody mají bezplatné verze.
+- Obal nad hotovou službou nemá čím se bránit. Jediný prodejný tvar je nasazení pro české obchody na klíč s měřením přínosu, tedy zakázková práce.
+- Hlavní problém oboru není technologie, ale to, že nakupující funkci málo používají (překáží nahrání vlastní fotky).
+- Ověřit: je dnešní kvalita dost věrohodná? Zkusil by to zákazník obchodu?
+- Rozhodující je přesnost: výsledek musí odpovídat postavě i střihu, ne vypadat jako nalepený obrázek.
+
+### Rizika a hranice
+- Skutečné generování je placená služba a v prototypu není zapnuté.
+- Fotky lidí jsou citlivé; v seedu jen vlastní nebo volně použitelné obrázky, žádní skuteční lidé.
+- Nápad je hodnocený jako málo perspektivní; sledovat a mapovat konkurenci.
+
+### Zásady pro prototyp
+- Řeší se hlavní průchod, ne okrajové stavy. Appka má vypadat jako hotový produkt, uvnitř zůstat jednoduchá.
+- Nemusí být v produkční kvalitě, ale musí jít snadno hlásit a rychle opravovat chyby.
+- Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
+- Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
 ## Jak to funguje
 
