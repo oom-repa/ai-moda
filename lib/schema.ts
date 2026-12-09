@@ -78,3 +78,35 @@ export const demoSeeded = pgTable("demo_seeded", {
   userId: text("user_id").primaryKey(),
   seededAt: timestamp("seeded_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Zpětná vazba z appky (lib/feedback.ts); kopie jde jako issue do soukromého repa. */
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: text("kind").notNull(),
+  message: text("message").notNull().default(""),
+  author: text("author"),
+  referrer: text("referrer"),
+  pageUrl: text("page_url"),
+  appVersion: text("app_version"),
+  userId: text("user_id"),
+  userEmail: text("user_email"),
+  userRole: text("user_role"),
+  userAgent: text("user_agent"),
+  viewport: text("viewport"),
+  consoleError: text("console_error"),
+  jobId: uuid("job_id"),
+  photosAttached: boolean("photos_attached").notNull().default(false),
+  githubIssueUrl: text("github_issue_url"),
+  createdAt: createdAt(),
+});
+
+/** Hodnocení výsledku „Vypadá to věrohodně?“ (jedno na zkoušku, jde změnit). */
+export const resultRatings = pgTable("result_ratings", {
+  jobId: uuid("job_id").primaryKey(),
+  userId: text("user_id").notNull(),
+  category: text("category").notNull(),
+  plausible: boolean("plausible").notNull(),
+  reason: text("reason"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
