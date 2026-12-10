@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { deleteTryOn, toggleFavorite } from "@/app/actions";
 import { JobView } from "@/components/job-view";
+import { ResultRating } from "@/components/result-rating";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getOwnedJob, jobSnapshot, refreshJob } from "@/lib/jobs";
-import { favorites, garments, personPhotos } from "@/lib/schema";
+import { isRatingReason } from "@/lib/feedback-format";
+import { favorites, garments, personPhotos, resultRatings } from "@/lib/schema";
 import { downloadUrl } from "@/lib/storage";
 
 export default async function TryOnPage({ params }: { params: Promise<{ id: string }> }) {
@@ -15,10 +17,11 @@ export default async function TryOnPage({ params }: { params: Promise<{ id: stri
   if (!found) notFound();
   const job = await refreshJob(found);
 
-  const [[photo], [garment], [favorite]] = await Promise.all([
+  const [[photo], [garment], [favorite], [rating]] = await Promise.all([
     db().select().from(personPhotos).where(eq(personPhotos.id, job.personPhotoId ?? job.id)),
     db().select().from(garments).where(eq(garments.id, job.garmentId ?? job.id)),
     db().select().from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.jobId, job.id))),
+    db().select().from(resultRatings).where(and(eq(resultRatings.userId, user.id), eq(resultRatings.jobId, job.id))),
   ]);
   const personUrl = photo ? await downloadUrl(photo.storagePath) : "";
 
@@ -35,6 +38,13 @@ export default async function TryOnPage({ params }: { params: Promise<{ id: stri
         personUrl={personUrl}
         initial={await jobSnapshot(job)}
       />
+      {job.status === "done" && (
+        <ResultRating
+          jobId={job.id}
+          prominent
+          initial={rating ? { plausible: rating.plausible, reason: isRatingReason(rating.reason) ? rating.reason : null } : null}
+        />
+      )}
       {job.status === "done" && (
         <div className="flex flex-wrap justify-center gap-3">
           <form action={toggleFavorite.bind(null, job.id)}>

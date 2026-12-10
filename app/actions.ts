@@ -7,10 +7,12 @@ import { redirect } from "next/navigation";
 import { AI_LIMIT_MESSAGE } from "@/lib/ai-limit";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { isCategory, MAX_PERSON_PHOTOS } from "@/lib/fashion";
+import { saveFeedback } from "@/lib/feedback";
+import { CATEGORIES, isCategory, MAX_PERSON_PHOTOS, type Category } from "@/lib/fashion";
+import { clip, isRatingReason, type ClientContext } from "@/lib/feedback-format";
 import { getOwnedJob, retryJob, startJob } from "@/lib/jobs";
-import { aiUsage, favorites, garments, monthlyUsage, personPhotos, tryonJobs } from "@/lib/schema";
-import { deleteObject, deletePrefix, newKey, uploadUrl } from "@/lib/storage";
+import { aiUsage, favorites, feedback, garments, monthlyUsage, personPhotos, resultRatings, tryonJobs } from "@/lib/schema";
+import { deleteObject, deletePrefix, downloadUrl, newKey, uploadUrl } from "@/lib/storage";
 
 // Server actions. Každá ověří přihlášení a vlastnictví (náhrada RLS); cizí záznam = „nenalezeno“.
 
@@ -144,6 +146,60 @@ export async function deleteTryOn(jobId: string) {
   redirect("/galerie");
 }
 
+// --- Hodnocení výsledku („Vypadá to věrohodně?“) ---
+
+export type RatingInput = {
+  plausible: boolean;
+  reason?: string | null;
+  comment?: string;
+  author?: string;
+  attachPhotos?: boolean;
+  context?: ClientContext;
+};
+
+/**
+ * Uloží/změní hodnocení výsledku. Když uživatel připíše větu nebo výslovně zaškrtne přiložení fotek,
+ * jde to i jako zpětná vazba (DB + issue v soukromém repu). Fotky jen se souhlasem.
+ */
+export async function rateResult(jobId: string, input: RatingInput) {
+  const user = await requireUser();
+  const job = await getOwnedJob(user.id, jobId);
+  if (!job || job.status !== "done") return;
+  const reason = !input.plausible && isRatingReason(input.reason) ? input.reason : null;
+  const [garment] = job.garmentId ? await db().select().from(garments).where(eq(garments.id, job.garmentId)) : [];
+  const category = garment?.category ?? "neznama";
+  await db()
+    .insert(resultRatings)
+    .values({ jobId: job.id, userId: user.id, category, plausible: input.plausible, reason })
+    .onConflictDoUpdate({ target: resultRatings.jobId, set: { plausible: input.plausible, reason, updatedAt: new Date() } });
+
+  const comment = clip(input.comment);
+  if (comment || input.attachPhotos) {
+    const week = 7 * 24 * 3600;
+    const [photo] = job.personPhotoId ? await db().select().from(personPhotos).where(eq(personPhotos.id, job.personPhotoId)) : [];
+    const photos = input.attachPhotos
+      ? (
+          await Promise.all([
+            photo && { label: "Fotka postavy", key: photo.storagePath },
+            garment && { label: "Oblečení", key: garment.storagePath },
+            job.resultPath && { label: "Výsledek", key: job.resultPath },
+          ].filter((p): p is { label: string; key: string } => Boolean(p)).map(async (p) => ({ label: p.label, url: await downloadUrl(p.key, { expiresIn: week }) })))
+        )
+      : undefined;
+    await saveFeedback({
+      kind: "hodnoceni",
+      message: comment,
+      author: input.author,
+      context: input.context,
+      jobId: job.id,
+      rating: { plausible: input.plausible, reason, category: CATEGORIES[category as Category] ?? category },
+      photos,
+    });
+  }
+  revalidatePath("/galerie");
+  revalidatePath(`/zkousky/${jobId}`);
+}
+
 // --- Účet ---
 
 /** Smazání účtu = smazání všech fotek, záznamů a nakonec uživatele v Neon Auth. */
@@ -156,6 +212,8 @@ export async function deleteAccount() {
   await db().delete(personPhotos).where(eq(personPhotos.userId, user.id));
   await db().delete(monthlyUsage).where(eq(monthlyUsage.userId, user.id));
   await db().delete(aiUsage).where(eq(aiUsage.userId, user.id));
+  await db().delete(resultRatings).where(eq(resultRatings.userId, user.id));
+  await db().delete(feedback).where(eq(feedback.userId, user.id));
   await db().transaction(async (tx) => {
     for (const table of ["session", "account", "member"]) {
       await tx.execute(sql`delete from ${sql.identifier("neon_auth")}.${sql.identifier(table)} where "userId"::text = ${user.id}`);
