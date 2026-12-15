@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" width="768" height="1024">
+  <!-- Ukázková postava (vlastní ilustrace, žádný skutečný člověk) pro demo zkoušení. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6eee8"/>
+      <stop offset="1" stop-color="#e9dcd2"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9a98c"/>
+      <stop offset="0.5" stop-color="#e8bea2"/>
+      <stop offset="1" stop-color="#d4a184"/>
+    </linearGradient>
+  </defs>
+  <rect width="768" height="1024" fill="url(#bg)"/>
+  <ellipse cx="384" cy="985" rx="170" ry="18" fill="#000" opacity="0.08"/>
+  <!-- vlasy vzadu -->
+  <path d="M318 120 C300 190 300 260 318 300 L450 300 C468 260 468 190 450 120 Z" fill="#4a2f22"/>
+  <!-- nohy -->
+  <path d="M318 600 L332 960 L376 960 L382 640 L386 640 L392 960 L436 960 L450 600 Z" fill="url(#skin)"/>
+  <!-- boty -->
+  <path d="M326 950 L378 950 L380 978 L316 978 Q314 962 326 950 Z" fill="#2b2b2b"/>
+  <path d="M390 950 L442 950 Q454 962 452 978 L388 978 Z" fill="#2b2b2b"/>
+  <!-- ruce -->
+  <path d="M292 262 Q262 280 256 330 L240 560 Q238 584 254 588 Q268 590 272 566 L298 360 Z" fill="url(#skin)"/>
+  <path d="M476 262 Q506 280 512 330 L528 560 Q530 584 514 588 Q500 590 496 566 L470 360 Z" fill="url(#skin)"/>
+  <!-- krk -->
+  <rect x="362" y="210" width="44" height="50" rx="12" fill="#d9a98c"/>
+  <!-- tělo: světlé basic tílko a legíny -->
+  <path d="M300 258 Q384 236 468 258 L476 330 Q462 420 452 470 L460 610 L308 610 L316 470 Q306 420 292 330 Z" fill="#f3f0ec"/>
+  <path d="M340 256 Q384 286 428 256" fill="none" stroke="#d8d2cb" stroke-width="4"/>
+  <path d="M310 560 L458 560 L452 900 L398 900 L386 640 L382 640 L370 900 L316 900 Z" fill="#8c8f98"/>
+  <!-- hlava -->
+  <ellipse cx="384" cy="170" rx="58" ry="70" fill="url(#skin)"/>
+  <path d="M326 160 Q330 96 384 92 Q440 94 444 160 Q420 120 384 124 Q350 126 326 160 Z" fill="#4a2f22"/>
+  <ellipse cx="362" cy="172" rx="5" ry="6" fill="#3a2a22"/>
+  <ellipse cx="406" cy="172" rx="5" ry="6" fill="#3a2a22"/>
+  <path d="M370 206 Q384 214 398 206" fill="none" stroke="#a8604e" stroke-width="4" stroke-linecap="round"/>
+</svg>

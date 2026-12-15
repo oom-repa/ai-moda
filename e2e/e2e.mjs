@@ -108,6 +108,15 @@ log("8 oblíbené v galerii:", await page.locator("ul li").count());
 
 await page.goto(`${BASE}/`);
 log("9 limit:", await page.textContent("[data-testid=usage]"));
+// Úklid: testovací účet se smaže i se všemi fotkami a záznamy, ať po testu nezůstanou zbytky.
+// S LOGIN_ONLY (existující, třeba demo účet) se nemaže – demo uveďte do výchozího stavu tlačítkem „Přegenerovat demo data“.
+if (!process.env.LOGIN_ONLY) {
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto(`${BASE}/ucet`);
+  await page.click("button:has-text('Smazat účet')");
+  await page.waitForURL(`${BASE}/`, { timeout: 20000 });
+  log("10 testovací účet smazán");
+}
 await browser.close();
 writeFileSync("./done.txt", "ok");
 log("HOTOVO");

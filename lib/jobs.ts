@@ -58,13 +58,27 @@ async function buildRequest(job: TryonJob, baseUrl = ""): Promise<TryOnRequest> 
   };
 }
 
-/** Založí job u aktivního providera. Při překročení limitu vyhodí chybu. */
-export async function startJob(userId: string, personPhotoId: string, garmentId: string, baseUrl: string) {
-  const { used, limit } = await usage(userId);
+/**
+ * Založí job u aktivního providera. Při překročení limitu vyhodí chybu.
+ * `limit` přepíše měsíční limit (návštěvník ukázkového e-shopu má menší), `garmentOwner` = čí kus oblečení
+ * se zkouší (výchozí sám uživatel; návštěvník e-shopu zkouší produkty obchodu).
+ */
+export async function startJob(
+  userId: string,
+  personPhotoId: string,
+  garmentId: string,
+  baseUrl: string,
+  options: { limit?: number; garmentOwner?: string } = {},
+) {
+  const used = await usedThisMonth(userId);
+  const limit = options.limit ?? monthlyLimit();
   if (used >= limit) throw new Error(`Měsíční limit ${limit} generování je vyčerpán.`);
 
   const [photo] = await db().select().from(personPhotos).where(and(eq(personPhotos.id, personPhotoId), eq(personPhotos.userId, userId)));
-  const [garment] = await db().select().from(garments).where(and(eq(garments.id, garmentId), eq(garments.userId, userId)));
+  const [garment] = await db()
+    .select()
+    .from(garments)
+    .where(and(eq(garments.id, garmentId), eq(garments.userId, options.garmentOwner ?? userId)));
   if (!photo || !garment) throw new Error("Fotka nebo kus oblečení nenalezen");
   await reserveAiCall(userId);
 

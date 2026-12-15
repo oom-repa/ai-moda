@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { AI_LIMIT_MESSAGE } from "@/lib/ai-limit";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { resetDemoData } from "@/lib/demo-data";
 import { saveFeedback } from "@/lib/feedback";
 import { CATEGORIES, isCategory, MAX_PERSON_PHOTOS, type Category } from "@/lib/fashion";
 import { clip, isRatingReason, type ClientContext } from "@/lib/feedback-format";
@@ -198,6 +199,15 @@ export async function rateResult(jobId: string, input: RatingInput) {
   }
   revalidatePath("/galerie");
   revalidatePath(`/zkousky/${jobId}`);
+}
+
+// --- Demo ---
+
+/** „Přegenerovat demo data“ – jen přihlášený uživatel; mění jen data demo účtů, ukázkového e-shopu a návštěvníků. */
+export async function regenerateDemo() {
+  await requireUser();
+  await resetDemoData();
+  revalidatePath("/", "layout");
 }
 
 // --- Účet ---

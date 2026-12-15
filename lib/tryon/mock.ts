@@ -21,6 +21,17 @@ const PLACEMENT = {
   lower_body: { y: 500, h: 460 },
 };
 
+/** Složí fotku postavy a oblečení (data URI) do SVG s nápisem UKÁZKA. Používá ho i seed ukázkových výsledků. */
+export function composeMock(person: string, garment: string, category: string) {
+  const { y, h } = PLACEMENT[bodyArea(category)];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" width="768" height="1024">
+  <image href="${person}" width="768" height="1024" preserveAspectRatio="xMidYMid slice"/>
+  <image href="${garment}" x="164" y="${y}" width="440" height="${h}" preserveAspectRatio="xMidYMid meet" opacity="0.88" style="mix-blend-mode:multiply"/>
+  <rect x="0" y="964" width="768" height="60" fill="rgba(0,0,0,0.55)"/>
+  <text x="384" y="1003" font-family="sans-serif" font-size="26" fill="#fff" text-anchor="middle">UKÁZKA – mock provider, ne skutečné AI</text>
+</svg>`;
+}
+
 export const mockProvider: TryOnProvider = {
   name: "mock",
   expectedMs: DONE_MS,
@@ -35,13 +46,7 @@ export const mockProvider: TryOnProvider = {
     if (elapsed < DONE_MS) return { status: "processing" };
 
     const [person, garment] = await Promise.all([dataUri(request.personImageUrl), dataUri(request.garmentImageUrl)]);
-    const { y, h } = PLACEMENT[bodyArea(request.category)];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" width="768" height="1024">
-  <image href="${person}" width="768" height="1024" preserveAspectRatio="xMidYMid slice"/>
-  <image href="${garment}" x="164" y="${y}" width="440" height="${h}" preserveAspectRatio="xMidYMid meet" opacity="0.88" style="mix-blend-mode:multiply"/>
-  <rect x="0" y="964" width="768" height="60" fill="rgba(0,0,0,0.55)"/>
-  <text x="384" y="1003" font-family="sans-serif" font-size="26" fill="#fff" text-anchor="middle">UKÁZKA – mock provider, ne skutečné AI</text>
-</svg>`;
+    const svg = composeMock(person, garment, request.category);
     return { status: "done", image: { data: Buffer.from(svg), contentType: "image/svg+xml" } };
   },
 };

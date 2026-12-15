@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
+import { roleOf } from "@/lib/demo-account";
 import { FeedbackButton } from "@/components/feedback-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import "./globals.css";
@@ -12,12 +13,24 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#1c1917" };
 
-const NAV = [
-  ["/", "Zkušebna"],
-  ["/postava", "Moje postava"],
-  ["/satnik", "Šatník"],
-  ["/galerie", "Galerie"],
-];
+// Navigace podle role: zákazník má zkušebnu, e-shop svůj obchod; bez přihlášení jen veřejné stránky.
+const NAV = {
+  zakaznice: [
+    ["/postava", "Moje postava"],
+    ["/satnik", "Šatník"],
+    ["/galerie", "Galerie"],
+    ["/o-demu", "O tomto demu"],
+  ],
+  eshop: [
+    ["/eshop", "Můj obchod"],
+    ["/obchod", "Ukázkový e-shop"],
+    ["/o-demu", "O tomto demu"],
+  ],
+  host: [
+    ["/obchod", "Ukázkový e-shop"],
+    ["/o-demu", "O tomto demu"],
+  ],
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
@@ -30,13 +43,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="font-serif text-2xl tracking-tight">
               Zkušebna
             </Link>
+            {NAV[user ? roleOf(user.email) : "host"].map(([href, label]) => (
+              <Link key={href} href={href} className="uppercase tracking-widest text-stone-600 hover:text-ink">
+                {label}
+              </Link>
+            ))}
             {user ? (
               <>
-                {NAV.slice(1).map(([href, label]) => (
-                  <Link key={href} href={href} className="uppercase tracking-widest text-stone-600 hover:text-ink">
-                    {label}
-                  </Link>
-                ))}
                 <span className="ml-auto flex gap-4">
                   <Link href="/ucet" className="text-stone-600 hover:text-ink">
                     Účet

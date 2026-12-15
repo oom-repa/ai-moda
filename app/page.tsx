@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { asc, desc, eq } from "drizzle-orm";
 import { startTryOn } from "@/app/actions";
 import { PrivacyNote } from "@/components/privacy-note";
 import { AI_LIMIT_MESSAGE, aiLimitReached } from "@/lib/ai-limit";
 import { currentUser } from "@/lib/auth";
+import { roleOf } from "@/lib/demo-account";
 import { ensureDemoData } from "@/lib/demo-data";
 import { db } from "@/lib/db";
 import { CATEGORIES, type Category } from "@/lib/fashion";
@@ -15,8 +17,9 @@ import { downloadUrl } from "@/lib/storage";
 export default async function FittingRoom() {
   const user = await currentUser();
   if (!user) return <Welcome />;
+  if (roleOf(user.email) === "eshop") redirect("/eshop");
 
-  await ensureDemoData(user.id);
+  await ensureDemoData(user);
   const [photos, items, { used, limit }, dailyExhausted] = await Promise.all([
     db().select().from(personPhotos).where(eq(personPhotos.userId, user.id)).orderBy(asc(personPhotos.createdAt)),
     db().select().from(garments).where(eq(garments.userId, user.id)).orderBy(desc(garments.createdAt)),
@@ -96,12 +99,15 @@ function Welcome() {
         Nahrajte svou fotku a fotku oblečení z e-shopu. AI vám ukáže, jak vám bude slušet – a dvě varianty porovnáte vedle
         sebe.
       </p>
-      <div className="flex justify-center gap-3">
-        <Link href="/auth/sign-up" className="btn-primary px-8 py-3 text-base">
-          Založit účet
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href="/auth/sign-in" className="btn-primary px-8 py-3 text-base">
+          Vyzkoušet demo
         </Link>
-        <Link href="/auth/sign-in" className="btn px-8 py-3 text-base">
-          Přihlásit se
+        <Link href="/obchod" className="btn px-8 py-3 text-base">
+          Ukázkový e-shop
+        </Link>
+        <Link href="/o-demu" className="btn px-8 py-3 text-base">
+          O tomto demu
         </Link>
       </div>
       <p className="text-sm text-stone-500">Ukázková verze – nahrávejte jen fotky, ke kterým máte souhlas.</p>
