@@ -59,6 +59,9 @@ Zákazníkem mají být internetové obchody s módou, hlavně střední; uživa
 - **Moje postava** (`/postava`) – 1–3 fotky postavy, jedna aktivní; checklist kvality fotky.
 - **Šatník** (`/satnik`) – kusy oblečení s kategorií (top, šaty, kalhoty/sukně, bunda), poznámkou a odkazem do e-shopu.
 - **Zkušebna** (`/`) – výběr fotky + kusu → job ve frontě (`queued → processing → done/failed`), stránka `/zkousky/[id]` se každé 2 s ptá na stav (průběh, odhad času, „Zkusit znovu“).
+- **Ukázkový e-shop** (`/obchod`, veřejný) – vymyšlený obchod „Módní dům“: produkty s tlačítkem „Vyzkoušet na sobě“. Návštěvník bez registrace nahraje fotku (nebo vezme ukázkovou postavu) a výsledek s posuvníkem uvidí přímo u produktu. Dostane id `host-…` v cookie (`lib/visitor.ts`), jeho fotky a zkoušky leží pod tímto id; limit `SHOP_VISITOR_LIMIT` zkoušení za měsíc (výchozí 5) plus denní strop AI. Produkty jsou kusy oblečení s vlastníkem `shop-modni-dum` (`lib/shop.ts`, `seed/obchod.json`), založí se samy při první návštěvě.
+- **Vložitelný prvek** (`/widget/[id]`) – totéž zkoušení bez hlavičky pro `<iframe>` na cizím webu; kód pro vložení najde e-shop u každého produktu.
+- **Pohled e-shopu** (`/eshop`, role e-shop) – produkty se zkoušením, kolikrát a kolik různých zákazníků si je vyzkoušelo, odkazy na produktovou stránku a vložitelný prvek.
 - **Galerie** (`/galerie`) – hotové výsledky, oblíbené, stažení, porovnání dvou vedle sebe.
 - **Limit** – `MONTHLY_LIMIT` generování za kalendářní měsíc (čítač v tabulce `monthly_usage`, smazání zkoušky ho nesníží; nepovedená se nepočítají).
 - **Denní strop** – `AI_DAILY_LIMIT_TOTAL` generování za den za všechny uživatele dohromady (výchozí 300, den podle Europe/Prague, tabulka `ai_usage`, `lib/ai-limit.ts`); po vyčerpání „Dnešní limit AI je vyčerpaný, zkus to zítra“.
