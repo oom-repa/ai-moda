@@ -4,7 +4,7 @@ Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vyg
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), Dockerfile jako záložní cesta.
 
-Vyzkoušení: na přihlašovací stránce stačí jméno `demo` a heslo `demo`; server je přeloží na demo účet `demo@ai-moda-demo.cz` a jeho heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`).
+Vyzkoušení: na přihlašovací stránce je pro každou roli tlačítko „Vyzkoušet jako …“ (zákaznice Eva, e-shop Módní dům), které přihlásí jedním kliknutím. Ručně jde jméno `zakaznice.eva` nebo `eshop.modnidum` a heslo `demo` (skrytý alias `demo` vede na zákaznici). Server je přeloží na technický e-mail demo účtu a heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`, `lib/demo-accounts.mjs`). Demo účty zakládá produkční build (`scripts/demo-accounts.mjs`) a pojistkou první přihlášení, takže fungují i na preview nasazeních.
 
 Každý uživatel, který ještě nemá vlastní oblečení, dostane po přihlášení jednou 3 ukázkové kusy do šatníku ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`); fotku postavy si nahraje sám.
 
