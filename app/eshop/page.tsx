@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { and, count, countDistinct, eq, inArray, sql } from "drizzle-orm";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { roleOf } from "@/lib/demo-account";
@@ -99,6 +100,12 @@ export default async function EshopPage() {
             );
           })}
         </ul>
+      </section>
+
+      <section className="card space-y-2">
+        <h2 className="text-xl">Demo</h2>
+        <p className="text-sm text-stone-600">Vrátí produkty, přehled zkoušení i data zákaznice do výchozího stavu.</p>
+        <RegenerateDemoButton />
       </section>
     </div>
   );

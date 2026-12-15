@@ -3,9 +3,10 @@ import path from "node:path";
 import { and, asc, eq } from "drizzle-orm";
 import shopProducts from "../seed/obchod.json";
 import { db } from "./db";
-import { demoSeeded, garments } from "./schema";
+import { daysAgo, SHOP_ACTIVITY_DAYS } from "./demo-dates";
+import { demoSeeded, garments, tryonJobs } from "./schema";
 import { newKey, putObject } from "./storage";
-import { SHOP_ID, SAMPLE_PERSON_KEY } from "./shop-config";
+import { SAMPLE_PERSON_KEY, SHOP_ID, VISITOR_PREFIX } from "./shop-config";
 
 export { SHOP_ID, SHOP_NAME, SAMPLE_PERSON_KEY, VISITOR_COOKIE, isVisitorId, visitorLimit } from "./shop-config";
 
@@ -24,10 +25,27 @@ export async function ensureShop() {
     const marked = await tx.insert(demoSeeded).values({ userId: SHOP_ID }).onConflictDoNothing().returning();
     if (!marked.length) return;
     await putObject(SAMPLE_PERSON_KEY, await seedFile("postava.svg"), "image/svg+xml");
-    for (const p of shopProducts) {
+    for (const [i, p] of shopProducts.entries()) {
       const key = newKey(SHOP_ID, "garments", "png");
       await putObject(key, await seedFile(p.file), "image/png");
-      await tx.insert(garments).values({ userId: SHOP_ID, category: p.category, name: p.name, note: p.note, storagePath: key });
+      const [product] = await tx
+        .insert(garments)
+        .values({ userId: SHOP_ID, category: p.category, name: p.name, note: p.note, storagePath: key, createdAt: daysAgo(30 - i) })
+        .returning();
+      // Vymyšlená zkoušení návštěvníků, ať přehled e-shopu není prázdný (bez fotek, nikomu se nezobrazují).
+      for (const days of SHOP_ACTIVITY_DAYS[i] ?? []) {
+        const at = daysAgo(days);
+        await tx.insert(tryonJobs).values({
+          userId: `${VISITOR_PREFIX}${crypto.randomUUID()}`,
+          garmentId: product.id,
+          status: "done",
+          provider: "mock",
+          externalId: "ukazka",
+          startedAt: at,
+          finishedAt: at,
+          createdAt: at,
+        });
+      }
     }
   });
 }

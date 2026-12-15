@@ -19,7 +19,7 @@ export default async function FittingRoom() {
   if (!user) return <Welcome />;
   if (roleOf(user.email) === "eshop") redirect("/eshop");
 
-  await ensureDemoData(user.id);
+  await ensureDemoData(user);
   const [photos, items, { used, limit }, dailyExhausted] = await Promise.all([
     db().select().from(personPhotos).where(eq(personPhotos.userId, user.id)).orderBy(asc(personPhotos.createdAt)),
     db().select().from(garments).where(eq(garments.userId, user.id)).orderBy(desc(garments.createdAt)),

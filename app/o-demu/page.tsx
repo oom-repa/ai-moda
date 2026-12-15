@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
+import { currentUser } from "@/lib/auth";
 import { DEMO_ACCOUNTS } from "@/lib/demo-account";
 
 // „O tomto demu“ – pro člověka, který demo nestavěl: co appka dělá, jaké má role, co je skutečné a co simulované.
@@ -44,7 +46,8 @@ function List({ items }: { items: string[] }) {
   );
 }
 
-export default function AboutDemoPage() {
+export default async function AboutDemoPage() {
+  const user = await currentUser();
   return (
     <div className="max-w-3xl space-y-8">
       <div className="space-y-3">
@@ -98,6 +101,19 @@ export default function AboutDemoPage() {
             <li key={step}>{step}</li>
           ))}
         </ol>
+      </section>
+
+      <section className="card space-y-2">
+        <h2 className="text-2xl">Přegenerovat demo data</h2>
+        <p className="text-sm text-stone-600">
+          Smaže všechno, co v demu vzniklo (šatník a galerie demo účtů, zkoušení v ukázkovém e-shopu), a nahraje výchozí
+          sadu znovu s daty k dnešku. Demo účty zůstanou.
+        </p>
+        {user ? (
+          <RegenerateDemoButton />
+        ) : (
+          <p className="text-sm text-stone-500">Tlačítko se ukáže po přihlášení do dema.</p>
+        )}
       </section>
 
       <div className="flex flex-wrap gap-3">

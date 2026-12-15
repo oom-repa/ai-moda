@@ -6,7 +6,9 @@ Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vyg
 
 Vyzkoušení: na přihlašovací stránce je pro každou roli tlačítko „Vyzkoušet jako …“ (zákaznice Eva, e-shop Módní dům), které přihlásí jedním kliknutím. Ručně jde jméno `zakaznice.eva` nebo `eshop.modnidum` a heslo `demo` (skrytý alias `demo` vede na zákaznici). Server je přeloží na technický e-mail demo účtu a heslo bere z env `DEMO_PASSWORD` (`lib/demo-account.ts`, `lib/demo-accounts.mjs`). Demo účty zakládá produkční build (`scripts/demo-accounts.mjs`) a pojistkou první přihlášení, takže fungují i na preview nasazeních.
 
-Každý uživatel, který ještě nemá vlastní oblečení, dostane po přihlášení jednou 3 ukázkové kusy do šatníku ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`); fotku postavy si nahraje sám.
+Ukázková data (`lib/demo-data.ts`, značka v tabulce `demo_seeded`, data vždy relativně k dnešku): zákaznice Eva dostane po prvním přihlášení celou výchozí sadu – ukázkovou postavu (kreslená ilustrace `seed/postava.svg`), 3 kusy v šatníku ze `seed/` a dva hotové výsledky v galerii (včera a před 3 dny, jeden oblíbený a ohodnocený). Ukázkový e-shop založí při první návštěvě produkty a vymyšlená zkoušení návštěvníků za posledních 14 dní (`lib/shop.ts`, `lib/demo-dates.ts`). Každý jiný nový uživatel bez vlastního oblečení dostane jednou 3 ukázkové kusy do šatníku; fotku postavy si nahraje sám.
+
+**Přegenerovat demo data** – tlačítko na stránce „O tomto demu“ (po přihlášení) a v pohledu e-shopu. Po potvrzení smaže všechna data demo účtů, ukázkového e-shopu a jeho návštěvníků (záznamy i soubory v bucketu) a hned nahraje výchozí sadu znovu (`resetDemoData` v `lib/demo-data.ts`). Účty, data skutečných uživatelů a zpětná vazba zůstávají. E2E test (`e2e/e2e.mjs`) po sobě smaže testovací účet.
 
 ## Demo
 
