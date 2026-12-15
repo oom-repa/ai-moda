@@ -54,7 +54,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           ))}
           <p className="text-xs text-stone-500">
             Ručně: jméno <strong>{DEMO_ACCOUNTS.map((a) => a.login).join(" / ")}</strong>, heslo{" "}
-            <strong>{DEMO_PASSWORD_INPUT}</strong>.
+            <strong>{DEMO_PASSWORD_INPUT}</strong>. Bez přihlášení:{" "}
+            <Link href="/obchod" className="underline">
+              ukázkový e-shop
+            </Link>{" "}
+            ·{" "}
+            <Link href="/o-demu" className="underline">
+              O tomto demu
+            </Link>
           </p>
         </section>
       )}

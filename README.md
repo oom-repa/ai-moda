@@ -8,6 +8,50 @@ Vyzkoušení: na přihlašovací stránce je pro každou roli tlačítko „Vyzk
 
 Každý uživatel, který ještě nemá vlastní oblečení, dostane po přihlášení jednou 3 ukázkové kusy do šatníku ze `seed/` (`lib/demo-data.ts`, značka v tabulce `demo_seeded`); fotku postavy si nahraje sám.
 
+## Demo
+
+Stejný text je v appce na stránce „O tomto demu“ (`/o-demu`, odkaz z přihlašovací stránky i z menu).
+
+Virtuální zkoušení oblečení: nahrajete fotku své postavy a vyberete kus oblečení, appka ukáže obrázek „vy v tom“. Je určená pro e-shopy s módou, aby si jejich zákazníci mohli oblečení vyzkoušet před nákupem a méně vraceli. Demo ukazuje obě strany: zákazníka i obchod.
+
+Všechna data v demu jsou vymyšlená: lidé, obchod i produkty.
+
+**Role**
+
+- **Zákaznice Eva** (`zakaznice.eva` / `demo`): Má šatník s oblečením a ukázkovou postavu, zkouší si kusy na sobě a výsledky porovnává v galerii.
+- **E-shop Módní dům** (`eshop.modnidum` / `demo`): Vidí své produkty s tlačítkem „Vyzkoušet na sobě“, kolik si je zákazníci zkusili a kód pro vložení na vlastní web.
+- **Návštěvník e-shopu** (bez přihlášení): prochází ukázkový e-shop a u produktu si ho vyzkouší na sobě, bez registrace a s malým limitem.
+
+**Co je plně funkční**
+
+- Přihlášení do dema jedním klikem, každá role má vlastní účet.
+- Nahrávání fotek postavy a oblečení do soukromého úložiště, šatník s kategoriemi.
+- Zkušebna: fronta zkoušek s průběhem a odhadem času, výsledek s posuvníkem před/po, opakování po chybě.
+- Galerie: oblíbené, stažení, porovnání dvou výsledků vedle sebe, hodnocení „Vypadá to věrohodně?“.
+- Měsíční limit generování na uživatele a denní strop za celou appku.
+- Ukázkový e-shop: „Vyzkoušet na sobě“ přímo u produktu bez registrace, vložitelný prvek pro cizí web, přehled zkoušení pro e-shop.
+- Zpětná vazba z každé stránky, smazání účtu se všemi fotkami, přegenerování demo dat.
+
+**Co je simulované**
+
+- Samotné generování: místo AI modelu běží ukázkový generátor, který fotku postavy a oblečení jen složí přes sebe a označí nápisem UKÁZKA. Napojení na skutečný model je připravené, zapnutí placené služby zatím nebylo rozhodnuto.
+- Ukázková postava je kreslená ilustrace, ne fotka člověka.
+- Část zkoušení v přehledu e-shopu je vymyšlená, aby přehled nebyl prázdný; přičítají se k nim skutečná zkoušení z ukázkového e-shopu.
+
+**Co zatím chybí**
+
+- Skutečné AI generování a ověření jeho věrohodnosti.
+- Napojení na skutečný e-shop (načtení produktů, košík, nákup) a měření vlivu na prodeje a vratky.
+- Účesy a líčení (další fáze).
+
+**Jak demo předvést (5 minut)**
+
+1. Na přihlašovací stránce klikněte na „Vyzkoušet jako zákaznice Eva“.
+2. Ve Zkušebně je připravená ukázková postava. Vyberte kus oblečení a klikněte na „Vyzkoušet“: uvidíte frontu, průběh a pak výsledek s posuvníkem před/po.
+3. V Galerii označte dva výsledky a dejte „Porovnat vedle sebe“. Výsledek jde stáhnout a ohodnotit.
+4. Odhlaste se a otevřete Ukázkový e-shop. U produktu klikněte na „Vyzkoušet na sobě“ a „Použít ukázkovou postavu“: výsledek je přímo u produktu, bez registrace.
+5. Přihlaste se jako „e-shop Módní dům“. V sekci Můj obchod uvidíte, kolikrát si zákazníci produkty vyzkoušeli, a kód pro vložení zkoušení na vlastní web.
+
 ## Kontext
 
 Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.

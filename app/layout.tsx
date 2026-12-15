@@ -19,12 +19,17 @@ const NAV = {
     ["/postava", "Moje postava"],
     ["/satnik", "Šatník"],
     ["/galerie", "Galerie"],
+    ["/o-demu", "O tomto demu"],
   ],
   eshop: [
     ["/eshop", "Můj obchod"],
     ["/obchod", "Ukázkový e-shop"],
+    ["/o-demu", "O tomto demu"],
   ],
-  host: [["/obchod", "Ukázkový e-shop"]],
+  host: [
+    ["/obchod", "Ukázkový e-shop"],
+    ["/o-demu", "O tomto demu"],
+  ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

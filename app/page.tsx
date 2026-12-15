@@ -106,6 +106,9 @@ function Welcome() {
         <Link href="/obchod" className="btn px-8 py-3 text-base">
           Ukázkový e-shop
         </Link>
+        <Link href="/o-demu" className="btn px-8 py-3 text-base">
+          O tomto demu
+        </Link>
       </div>
       <p className="text-sm text-stone-500">Ukázková verze – nahrávejte jen fotky, ke kterým máte souhlas.</p>
     </div>
