@@ -14,6 +14,7 @@ import { clip, isRatingReason, type ClientContext } from "@/lib/feedback-format"
 import { getOwnedJob, retryJob, startJob } from "@/lib/jobs";
 import { aiUsage, favorites, feedback, garments, monthlyUsage, personPhotos, resultRatings, tryonJobs } from "@/lib/schema";
 import { deleteObject, deletePrefix, downloadUrl, newKey, uploadUrl } from "@/lib/storage";
+import { takeFeedbackSlot } from "@/lib/feedback-limit";
 
 // Server actions. Každá ověří přihlášení a vlastnictví (náhrada RLS); cizí záznam = „nenalezeno“.
 
@@ -175,7 +176,8 @@ export async function rateResult(jobId: string, input: RatingInput) {
     .onConflictDoUpdate({ target: resultRatings.jobId, set: { plausible: input.plausible, reason, updatedAt: new Date() } });
 
   const comment = clip(input.comment);
-  if (comment || input.attachPhotos) {
+  // Hodnocení je uložené; nad limit se jen nezakládá issue.
+  if ((comment || input.attachPhotos) && !(await takeFeedbackSlot(db(), await headers(), user.id))) {
     const week = 7 * 24 * 3600;
     const [photo] = job.personPhotoId ? await db().select().from(personPhotos).where(eq(personPhotos.id, job.personPhotoId)) : [];
     const photos = input.attachPhotos

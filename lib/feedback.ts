@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { DEMO_EMAIL } from "@/lib/demo-account";
 import { clip, DEFAULT_FEEDBACK_REPO, FEEDBACK_LABEL, issueBody, issueTitle, type ClientContext, type FeedbackRecord } from "@/lib/feedback-format";
 import { feedback } from "@/lib/schema";
+import { GITHUB_TIMEOUT_MS } from "@/lib/feedback-limit";
 
 // Uložení zpětné vazby: vždy do tabulky `feedback`, a když je FEEDBACK_GITHUB_TOKEN, i jako issue
 // do soukromého repa (FEEDBACK_GITHUB_REPO, výchozí oom-repa/zpetna-vazba) se štítkem appky.
@@ -70,6 +71,7 @@ async function createIssue(record: FeedbackRecord): Promise<string | null> {
   const post = (labels?: string[]) =>
     fetch(`https://api.github.com/repos/${repo}/issues`, {
       method: "POST",
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
