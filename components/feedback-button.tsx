@@ -17,6 +17,7 @@ export function FeedbackButton() {
   const [message, setMessage] = useState("");
   const [author, setAuthor] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
 
   useEffect(() => installFeedbackCapture(), []);
 
@@ -38,7 +39,11 @@ export function FeedbackButton() {
     if (response?.ok) {
       setState("sent");
       setMessage("");
-    } else setState("error");
+    } else {
+      const body = (await response?.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Odeslání se nepovedlo, zkuste to prosím znovu.");
+      setState("error");
+    }
   }
 
   return (
@@ -85,7 +90,7 @@ export function FeedbackButton() {
               <p className="text-xs text-stone-500">
                 Přiložíme adresu stránky, verzi appky, váš účet, prohlížeč a poslední chybu. Vaše fotky ne.
               </p>
-              {state === "error" && <p className="text-sm text-red-700">Odeslání se nepovedlo, zkuste to prosím znovu.</p>}
+              {state === "error" && <p className="text-sm text-red-700">{error}</p>}
               <button disabled={state === "sending"} className="btn-primary w-full">
                 {state === "sending" ? "Odesílám…" : "Odeslat"}
               </button>
