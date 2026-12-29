@@ -1,5 +1,7 @@
 # Zkušebna – AI pro módu
 
+**Běží na:** https://ai-moda.vercel.app
+
 Virtuální zkoušení oblečení: nahraju svou fotku a fotku oblečení, AI vygeneruje fotku „já v tom“. Výsledek se ukáže vedle originálu (posuvník před/po), ukládá se do galerie, dva výsledky jde porovnat vedle sebe.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), Dockerfile jako záložní cesta.
